@@ -2,59 +2,62 @@ import { defineType, defineField } from 'sanity'
 
 export default defineType({
   name: 'siteSettings',
-  title: 'Global Site Settings',
+  title: 'Cài đặt chung website',
   type: 'document',
   fields: [
     defineField({
       name: 'brandName',
-      title: 'Brand Name',
+      title: 'Tên thương hiệu',
       type: 'string',
       initialValue: 'VELIXIR',
     }),
     defineField({
       name: 'announcementText',
-      title: 'Announcement Text',
+      title: 'Nội dung thanh thông báo',
       type: 'string',
       initialValue: 'DISCOVER VELIXIR — MYTHS REBORN THROUGH SCENT',
+      description: 'Hiển thị trên thanh thông báo chạy ở đầu trang',
     }),
     defineField({
       name: 'shopeeUrl',
-      title: 'Shopee Shop URL',
+      title: 'Đường dẫn Shopee',
       type: 'url',
+      description: 'Liên kết cửa hàng Shopee của thương hiệu',
     }),
     defineField({
       name: 'tiktokUrl',
-      title: 'TikTok Shop URL',
+      title: 'Đường dẫn TikTok Shop',
       type: 'url',
+      description: 'Liên kết cửa hàng TikTok Shop của thương hiệu',
     }),
     defineField({
       name: 'instagramUrl',
-      title: 'Instagram URL',
+      title: 'Đường dẫn Instagram',
       type: 'url',
     }),
     defineField({
       name: 'facebookUrl',
-      title: 'Facebook URL',
+      title: 'Đường dẫn Facebook',
       type: 'url',
     }),
     defineField({
       name: 'email',
-      title: 'Contact Email',
+      title: 'Email liên hệ',
       type: 'string',
     }),
     defineField({
       name: 'phone',
-      title: 'Contact Phone',
+      title: 'Số điện thoại liên hệ',
       type: 'string',
     }),
     defineField({
       name: 'address',
-      title: 'Contact Address',
+      title: 'Địa chỉ liên hệ',
       type: 'text',
     }),
     defineField({
       name: 'footerText',
-      title: 'Footer Copyright/Info Text',
+      title: 'Nội dung bản quyền chân trang',
       type: 'string',
       initialValue: '© 2026 VELIXIR Parfums. All Rights Reserved.',
     }),

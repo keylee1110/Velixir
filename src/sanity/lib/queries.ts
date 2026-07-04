@@ -74,7 +74,7 @@ export const productBySlugQuery = groq`
   }
 `
 
-// Homepage
+// Homepage fallback config query
 export const homepageQuery = groq`
   *[_type == "homepage"][0] {
     heroTitle,
@@ -150,5 +150,76 @@ export const allPoliciesQuery = groq`
     "slug": slug.current,
     content,
     type
+  }
+`
+
+// Page Builder Queries
+export const pageBySlugAndTypeQuery = groq`
+  *[_type == "page" && slug.current == $slug && pageType == $pageType && isPublished == true][0] {
+    title,
+    "slug": slug.current,
+    pageType,
+    seoTitle,
+    seoDescription,
+    isPublished,
+    sections[] {
+      ...,
+      _type,
+      // Hydrate selected products in quick shop, product grid and slider
+      selectedProducts[]-> {
+        slug,
+        name,
+        subtitle,
+        priceText,
+        priceNumber,
+        mainImage,
+        hoverImage,
+        shopeeUrl,
+        tiktokUrl,
+        notes
+      },
+      // Hydrate selected articles in lendoLabPreviewSection
+      selectedArticles[]-> {
+        title,
+        "slug": slug.current,
+        excerpt,
+        coverImage,
+        publishedAt
+      }
+    }
+  }
+`
+
+export const homepagePageQuery = groq`
+  *[_type == "page" && pageType == "homepage" && isPublished == true][0] {
+    title,
+    "slug": slug.current,
+    pageType,
+    seoTitle,
+    seoDescription,
+    isPublished,
+    sections[] {
+      ...,
+      _type,
+      selectedProducts[]-> {
+        slug,
+        name,
+        subtitle,
+        priceText,
+        priceNumber,
+        mainImage,
+        hoverImage,
+        shopeeUrl,
+        tiktokUrl,
+        notes
+      },
+      selectedArticles[]-> {
+        title,
+        "slug": slug.current,
+        excerpt,
+        coverImage,
+        publishedAt
+      }
+    }
   }
 `

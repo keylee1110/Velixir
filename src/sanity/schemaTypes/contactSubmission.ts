@@ -2,70 +2,68 @@ import { defineType, defineField } from 'sanity'
 
 export default defineType({
   name: 'contactSubmission',
-  title: 'Contact Submissions',
+  title: 'Phản hồi liên hệ',
   type: 'document',
-  // Make it read-only for admins in desk structure to maintain security/audit trail,
-  // although administrators can edit status.
   fields: [
     defineField({
       name: 'fullName',
-      title: 'Full Name',
+      title: 'Họ và tên khách hàng',
       type: 'string',
       readOnly: true,
     }),
     defineField({
       name: 'phone',
-      title: 'Phone Number',
+      title: 'Số điện thoại',
       type: 'string',
       readOnly: true,
     }),
     defineField({
       name: 'email',
-      title: 'Email Address',
+      title: 'Địa chỉ Email',
       type: 'string',
       readOnly: true,
     }),
     defineField({
       name: 'purchaseChannel',
-      title: 'Purchase Channel Interested In',
+      title: 'Kênh mua hàng quan tâm',
       type: 'string',
       options: {
         list: [
           { title: 'Shopee', value: 'Shopee' },
           { title: 'TikTok Shop', value: 'TikTok Shop' },
-          { title: 'Other', value: 'Other' },
+          { title: 'Kênh khác', value: 'Other' },
         ],
       },
       readOnly: true,
     }),
     defineField({
       name: 'orderCode',
-      title: 'Order Code (If applicable)',
+      title: 'Mã đơn hàng (Nếu có)',
       type: 'string',
       readOnly: true,
     }),
     defineField({
       name: 'message',
-      title: 'Customer Message',
+      title: 'Nội dung tin nhắn',
       type: 'text',
       readOnly: true,
     }),
     defineField({
       name: 'status',
-      title: 'Status',
+      title: 'Trạng thái xử lý',
       type: 'string',
       options: {
         list: [
-          { title: 'New', value: 'new' },
-          { title: 'Contacted', value: 'contacted' },
-          { title: 'Resolved', value: 'resolved' },
+          { title: 'Chưa xử lý', value: 'new' },
+          { title: 'Đã liên hệ', value: 'contacted' },
+          { title: 'Đã giải quyết', value: 'resolved' },
         ],
       },
       initialValue: 'new',
     }),
     defineField({
       name: 'createdAt',
-      title: 'Submitted At',
+      title: 'Thời gian gửi',
       type: 'datetime',
       readOnly: true,
     }),
@@ -77,9 +75,10 @@ export default defineType({
       status: 'status',
     },
     prepare({ title, subtitle, status }) {
+      const statusLabel = status === 'new' ? 'Chưa xử lý' : status === 'contacted' ? 'Đã liên hệ' : 'Đã giải quyết';
       return {
-        title: title || 'Anonymous Submission',
-        subtitle: `${subtitle || 'No Email'} - Status: ${status || 'new'}`,
+        title: title || 'Liên hệ ẩn danh',
+        subtitle: `${subtitle || 'Không có Email'} - Trạng thái: ${statusLabel}`,
       }
     },
   },

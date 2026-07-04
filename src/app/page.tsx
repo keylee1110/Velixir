@@ -12,41 +12,104 @@ import { products as fallbackProducts } from "@/data/products";
 import { client } from "@/sanity/lib/client";
 import { homepageQuery, allProductsQuery, siteSettingsQuery } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
+import type { Metadata } from "next";
+
+// Plasmic imports
+import { PLASMIC } from "@/plasmic-init";
+import PlasmicPageRenderer from "@/components/plasmic/PlasmicPageRenderer";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const projectId = process.env.NEXT_PUBLIC_PLASMIC_PROJECT_ID;
+  if (projectId) {
+    try {
+      const plasmicData = await PLASMIC.maybeFetchComponentData("/");
+      if (plasmicData && plasmicData.entryCompMetas.length > 0) {
+        const pageMeta = plasmicData.entryCompMetas[0];
+        return {
+          title: (pageMeta as any).title || "Velixir Parfums | Redefining Luxury",
+          description: (pageMeta as any).description || "Discover Velixir fragrances inspired by legends and crafted for modern icons.",
+        };
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  return {
+    title: "Velixir Parfums | Redefining Luxury",
+    description: "Discover Velixir fragrances inspired by legends and crafted for modern icons.",
+  };
+}
 
 export default async function Home() {
+  const projectId = process.env.NEXT_PUBLIC_PLASMIC_PROJECT_ID;
+  let plasmicData: any = null;
+
+  if (projectId) {
+    try {
+      plasmicData = await PLASMIC.maybeFetchComponentData("/");
+    } catch (error) {
+      console.warn("Failed to fetch homepage from Plasmic, using coded fallback:", error);
+    }
+  }
+
+  // Fetch Sanity settings & data for fallback homepage / layout wrapper
+  let settingsData: any = null;
+  try {
+    settingsData = await client.fetch(siteSettingsQuery);
+  } catch (error) {
+    console.warn("Failed to fetch settings from Sanity:", error);
+  }
+
+  const shopeeUrl = settingsData?.shopeeUrl || "https://shopee.vn/";
+  const tiktokUrl = settingsData?.tiktokUrl || "https://www.tiktok.com/";
+
+  // Render Plasmic page once it has actual content. A newly-created blank
+  // Plasmic page still has a path, but would otherwise hide the coded homepage.
+  if (
+    plasmicData &&
+    plasmicData.entryCompMetas.length > 0
+  ) {
+    const pageMeta = plasmicData.entryCompMetas[0];
+    return (
+      <>
+        <AnnouncementBar />
+        <Header forceSolid={false} shopeeUrl={shopeeUrl} tiktokUrl={tiktokUrl} />
+        <main className="flex-grow">
+          <PlasmicPageRenderer
+            plasmicData={plasmicData}
+            component={pageMeta.displayName}
+            pageParams={pageMeta.params}
+          />
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  // FALLBACK HOMEPAGE
   let homepageData: any = null;
   let productsData: any[] = [];
-  let settingsData: any = null;
 
   try {
-    // Parallel fetching
-    const [home, prods, settings] = await Promise.all([
+    const [home, prods] = await Promise.all([
       client.fetch(homepageQuery),
       client.fetch(allProductsQuery),
-      client.fetch(siteSettingsQuery),
     ]);
     homepageData = home;
     productsData = prods || [];
-    settingsData = settings;
   } catch (error) {
     console.warn("Failed to fetch homepage data from Sanity, using static fallback:", error);
   }
 
-  // 1. Resolve site settings
-  const shopeeUrl = settingsData?.shopeeUrl || "https://shopee.vn/";
-  const tiktokUrl = settingsData?.tiktokUrl || "https://www.tiktok.com/";
-
-  // 2. Resolve featured products
   let featuredProducts = productsData.filter((p) => p.isFeatured);
   if (featuredProducts.length === 0) {
     featuredProducts = productsData.slice(0, 4);
   }
-  // Fallback to static products if sanity is not configured or empty
   if (featuredProducts.length === 0) {
     featuredProducts = fallbackProducts.slice(0, 4);
   }
 
-  // 3. Resolve Editorial Brand Story Section
   const aboutTitle = homepageData?.aboutTitle || "INSPIRED BY LEGENDS, MADE FOR ICONS";
   const aboutText = homepageData?.aboutText || "Velixir transforms ancient myths into modern scent rituals. Each fragrance is created as a symbol — a presence, a memory, an aura. Designed to make your essence unforgettable.";
   let aboutImageUrl = "/images/story.jpg";
@@ -58,7 +121,6 @@ export default async function Home() {
     }
   }
 
-  // 4. Resolve Campaign Section
   const campaignTitle = homepageData?.collectionBannerTitle || "CRAFTED TO PERFECTION";
   const campaignText = homepageData?.collectionBannerSubtitle || "An invitation to discover elegance through scent. An experience that begins the moment the noble notes touch your pulse.";
   let campaignImageUrl = "/images/campaign.jpg";
@@ -76,7 +138,6 @@ export default async function Home() {
       <Header forceSolid={false} shopeeUrl={shopeeUrl} tiktokUrl={tiktokUrl} />
       
       <main className="flex-grow">
-        {/* Cinematic Hero */}
         <HeroVideo 
           heroTitle={homepageData?.heroTitle}
           heroSubtitle={homepageData?.heroSubtitle}
@@ -86,7 +147,6 @@ export default async function Home() {
           heroSecondaryCTA={homepageData?.heroSecondaryCTA || { text: "Shop on Shopee", link: shopeeUrl }}
         />
 
-        {/* Product Collection Grid Section */}
         <section className="py-24 md:py-32 bg-primary-black px-6 md:px-12 border-b border-muted-gray/10">
           <div className="max-w-7xl mx-auto">
             <ScrollReveal direction="up" distance={30} className="text-center mb-16 md:mb-20">
@@ -104,7 +164,6 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Editorial Brand Story Section */}
         <EditorialSection
           title={aboutTitle}
           description={aboutText}
@@ -114,7 +173,6 @@ export default async function Home() {
           imageRight={false}
         />
 
-        {/* Full-width Campaign Image Section */}
         <EditorialSection
           title={campaignTitle}
           description={campaignText}
@@ -122,12 +180,9 @@ export default async function Home() {
           fullWidth={true}
         />
 
-        {/* Benefits Section */}
         <BenefitsSection />
 
-        {/* Catalogue and Call-to-action Section */}
         <section className="py-24 bg-primary-black px-6 md:px-12 border-b border-muted-gray/10 text-center relative overflow-hidden">
-          {/* Subtle overlay */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(201,164,92,0.05)_0%,rgba(5,5,5,1)_70%)] pointer-events-none" />
           <ScrollReveal direction="up" distance={30} className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
             <span className="font-sans text-[0.65rem] tracking-[0.3em] text-champagne-gold mb-4 uppercase font-semibold block">
@@ -155,3 +210,5 @@ export default async function Home() {
     </>
   );
 }
+
+export const dynamic = "force-dynamic";

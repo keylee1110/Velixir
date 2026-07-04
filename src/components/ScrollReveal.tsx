@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { usePlasmicCanvasContext } from "@plasmicapp/loader-nextjs";
 
 interface ScrollRevealProps {
   children: React.ReactNode;
@@ -19,19 +20,25 @@ export default function ScrollReveal({
   direction = "up",
   distance = 30,
 }: ScrollRevealProps) {
-  const [isVisible, setIsVisible] = useState(false);
+  const inPlasmicCanvas = !!usePlasmicCanvasContext();
+  const [hasIntersected, setHasIntersected] = useState(false);
   const domRef = useRef<HTMLDivElement>(null);
+  const isVisible = inPlasmicCanvas || hasIntersected;
 
   useEffect(() => {
+    if (inPlasmicCanvas) {
+      return;
+    }
+
     if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
-      const timer = setTimeout(() => setIsVisible(true), 0);
+      const timer = setTimeout(() => setHasIntersected(true), 0);
       return () => clearTimeout(timer);
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setIsVisible(true);
+          setHasIntersected(true);
           if (domRef.current) {
             observer.unobserve(domRef.current);
           }
@@ -53,7 +60,7 @@ export default function ScrollReveal({
         observer.unobserve(current);
       }
     };
-  }, []);
+  }, [inPlasmicCanvas]);
 
   const getDirectionStyle = () => {
     if (!isVisible) {

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { type CSSProperties, useState } from "react";
+import { usePlasmicCanvasContext } from "@plasmicapp/loader-nextjs";
 import Button from "./Button";
 import { urlFor } from "@/sanity/lib/image";
 
@@ -11,6 +12,8 @@ interface HeroVideoProps {
   heroPoster?: any;
   heroPrimaryCTA?: { text?: string; link?: string };
   heroSecondaryCTA?: { text?: string; link?: string };
+  className?: string;
+  style?: CSSProperties;
 }
 
 export default function HeroVideo({
@@ -20,8 +23,11 @@ export default function HeroVideo({
   heroPoster,
   heroPrimaryCTA = { text: "Discover Collection", link: "/fragrances" },
   heroSecondaryCTA = { text: "Shop on Shopee", link: "https://shopee.vn/" },
+  className = "",
+  style,
 }: HeroVideoProps) {
   const [videoError, setVideoError] = useState(false);
+  const inPlasmicCanvas = !!usePlasmicCanvasContext();
 
   const handleVideoError = () => {
     setVideoError(true);
@@ -30,7 +36,10 @@ export default function HeroVideo({
   const posterUrl = heroPoster ? urlFor(heroPoster).url() : undefined;
 
   return (
-    <section className="relative w-full h-screen overflow-hidden bg-primary-black flex items-center justify-center">
+    <section
+      className={`relative w-full ${inPlasmicCanvas ? "min-h-[640px]" : "h-[var(--viewport-height)]"} overflow-hidden bg-primary-black flex items-center justify-center ${className}`}
+      style={style}
+    >
       {/* Dark Luxury Aura Fallback Background (always rendered as the base) */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(201,164,92,0.12)_0%,rgba(5,5,5,1)_80%)] z-0" />
 
@@ -38,7 +47,7 @@ export default function HeroVideo({
       <div className="absolute inset-0 bg-[linear-gradient(rgba(5,5,5,0.4),rgba(5,5,5,0.4))] z-10 pointer-events-none" />
 
       {/* Hero Video Element */}
-      {!videoError && heroVideo && (
+      {!inPlasmicCanvas && !videoError && heroVideo && (
         <video
           autoPlay
           muted

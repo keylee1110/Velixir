@@ -18,29 +18,20 @@ export default defineConfig({
     structureTool({
       structure: (S) =>
         S.list()
-          .title('Content Manager')
+          .title('Quản lý nội dung')
           .items([
-            // Singleton: Site Settings
+            // Singleton: Cài đặt chung
             S.listItem()
-              .title('Global Site Settings')
+              .title('Cài đặt chung website')
               .id('siteSettings')
               .child(
                 S.document()
                   .schemaType('siteSettings')
                   .documentId('siteSettings')
               ),
-            // Singleton: Homepage Layout
+            // Singleton: Câu chuyện nhà sáng lập
             S.listItem()
-              .title('Homepage Content')
-              .id('homepage')
-              .child(
-                S.document()
-                  .schemaType('homepage')
-                  .documentId('homepage')
-              ),
-            // Singleton: Founder Story
-            S.listItem()
-              .title('Founder Story')
+              .title('Câu chuyện nhà sáng lập')
               .id('founderStory')
               .child(
                 S.document()
@@ -48,13 +39,13 @@ export default defineConfig({
                   .documentId('founderStory')
               ),
             S.divider(),
-            // regular collections
-            S.documentTypeListItem('product').title('Products'),
-            S.documentTypeListItem('lendoLabArticle').title('Lendo-Lab Articles'),
-            S.documentTypeListItem('policy').title('Policies'),
+            // Regular collections
+            S.documentTypeListItem('product').title('Sản phẩm'),
+            S.documentTypeListItem('lendoLabArticle').title('Bài viết Lendo-Lab'),
+            S.documentTypeListItem('policy').title('Chính sách'),
             S.divider(),
-            // contact submissions - Read Only in desk structure to feel premium
-            S.documentTypeListItem('contactSubmission').title('Contact Submissions'),
+            // Contact submissions
+            S.documentTypeListItem('contactSubmission').title('Phản hồi liên hệ'),
           ]),
     }),
     visionTool(),

@@ -8,6 +8,7 @@
   --velixir-gold: #C9A45C;
   --velixir-bronze: #8A5A32;
   --velixir-gray: #8A8A8A;
+  --viewport-height: 100vh;
 }
 
 @theme {

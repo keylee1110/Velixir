@@ -2,33 +2,35 @@ import { defineType, defineField } from 'sanity'
 
 export default defineType({
   name: 'founderStory',
-  title: 'Founder Story',
+  title: 'Câu chuyện nhà sáng lập',
   type: 'document',
   fields: [
     defineField({
       name: 'title',
-      title: 'Story Page Title',
+      title: 'Tiêu đề trang câu chuyện',
       type: 'string',
       initialValue: 'OUR STORY & INSPIRATION',
+      description: 'Tiêu đề lớn ở trang câu chuyện thương hiệu',
     }),
     defineField({
       name: 'subtitle',
-      title: 'Story Page Subtitle',
+      title: 'Phụ đề trang câu chuyện',
       type: 'string',
       initialValue: 'Crafting the liquid legends of tomorrow',
+      description: 'Nhãn nhỏ dưới tiêu đề chính',
     }),
     defineField({
       name: 'content',
-      title: 'Detailed Story Rich Content',
+      title: 'Nội dung câu chuyện chi tiết',
       type: 'array',
       of: [
         {
           type: 'block',
           styles: [
-            { title: 'Normal', value: 'normal' },
-            { title: 'H2', value: 'h2' },
-            { title: 'H3', value: 'h3' },
-            { title: 'Quote', value: 'blockquote' },
+            { title: 'Bình thường', value: 'normal' },
+            { title: 'Tiêu đề H2', value: 'h2' },
+            { title: 'Tiêu đề H3', value: 'h3' },
+            { title: 'Trích dẫn', value: 'blockquote' },
           ],
         },
         {
@@ -36,18 +38,20 @@ export default defineType({
           options: { hotspot: true },
         },
       ],
+      description: 'Khu vực nhập văn bản và hình ảnh đan xen kể về hành trình thương hiệu',
     }),
     defineField({
       name: 'images',
-      title: 'Editorial Story Images',
+      title: 'Bộ sưu tập ảnh câu chuyện',
       type: 'array',
       of: [{ type: 'image', options: { hotspot: true } }],
+      description: 'Các hình ảnh tạp chí/hình ảnh nghệ thuật về thương hiệu',
     }),
     defineField({
       name: 'quote',
-      title: 'Featured Brand Quote',
+      title: 'Trích dẫn nổi bật từ Founder',
       type: 'string',
-      description: 'A highlight quote displayed with elegant serif formatting.',
+      description: 'Dòng trích dẫn đặc trưng hiển thị định dạng serif sang trọng.',
       initialValue: 'Myths are not stories that never happened, but stories that happen outline and again.',
     }),
   ],

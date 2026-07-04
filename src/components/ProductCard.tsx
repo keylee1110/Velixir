@@ -32,7 +32,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const lastWord = nameParts.length > 0 ? nameParts[nameParts.length - 1] : "";
 
   return (
-    <div className="group flex flex-col bg-[#0b0b0b] border border-muted-gray/10 hover:border-champagne-gold/40 hover:shadow-[0_15px_35px_rgba(201,164,92,0.08)] hover:-translate-y-2 transition-all duration-500 ease-out p-6 md:p-8 text-center relative overflow-hidden">
+    <div className="group flex min-w-0 flex-col bg-[#0b0b0b] border border-muted-gray/10 hover:border-champagne-gold/40 hover:shadow-[0_15px_35px_rgba(201,164,92,0.08)] hover:-translate-y-2 transition-all duration-500 ease-out p-5 md:p-8 text-center relative overflow-hidden">
       {/* Product Image Link Container */}
       <Link href={`/products/${slug}`} className="block relative w-full aspect-square mb-6 overflow-hidden bg-[#070707] border border-muted-gray/5">
         {/* Placeholder label when actual image is missing */}
@@ -58,12 +58,12 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* Product Metadata */}
       <div className="flex flex-col flex-grow items-center">
-        <h3 className="font-serif text-lg tracking-[0.15em] text-ivory mb-2 uppercase font-light">
+        <h3 className="font-serif text-lg tracking-[0.12em] text-ivory mb-2 uppercase font-light break-words">
           <Link href={`/products/${slug}`} className="hover:text-champagne-gold transition-colors duration-300">
             {name}
           </Link>
         </h3>
-        <p className="font-sans text-[0.65rem] tracking-[0.15em] text-champagne-gold/80 mb-3 uppercase font-medium">
+        <p className="font-sans text-[0.65rem] tracking-[0.1em] text-champagne-gold/80 mb-3 uppercase font-medium break-words">
           {subtitle}
         </p>
         {notes.length > 0 && (
@@ -77,12 +77,12 @@ export default function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* Marketplace Action Links */}
-      <div className="grid grid-cols-2 gap-3 mt-auto pt-4 border-t border-muted-gray/10 z-10">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-3 mt-auto pt-4 border-t border-muted-gray/10 z-10">
         <a
           href={shopeeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-sans text-[0.65rem] tracking-[0.15em] text-ivory/80 hover:text-primary-black hover:bg-ivory border border-ivory/20 hover:border-ivory py-3 transition-all duration-300 uppercase font-medium hover:scale-102"
+          className="min-w-0 px-2 text-center font-sans text-[0.62rem] tracking-[0.08em] text-ivory/80 hover:text-primary-black hover:bg-ivory border border-ivory/20 hover:border-ivory py-3 transition-all duration-300 uppercase font-medium hover:scale-102 leading-none"
           aria-label={`Shop ${name} on Shopee`}
         >
           Shopee
@@ -91,7 +91,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           href={tiktokUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-sans text-[0.65rem] tracking-[0.15em] text-primary-black bg-champagne-gold hover:bg-transparent hover:text-champagne-gold border border-champagne-gold py-3 transition-all duration-300 uppercase font-semibold hover:scale-102"
+          className="min-w-0 px-2 text-center font-sans text-[0.62rem] tracking-[0.08em] text-primary-black bg-champagne-gold hover:bg-transparent hover:text-champagne-gold border border-champagne-gold py-3 transition-all duration-300 uppercase font-semibold hover:scale-102 leading-none"
           aria-label={`Shop ${name} on TikTok Shop`}
         >
           TikTok

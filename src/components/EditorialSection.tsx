@@ -1,5 +1,7 @@
 import React from "react";
+import type { CSSProperties } from "react";
 import Image from "next/image";
+import { usePlasmicCanvasContext } from "@plasmicapp/loader-nextjs";
 import Button from "./Button";
 import ScrollReveal from "./ScrollReveal";
 
@@ -11,6 +13,8 @@ interface EditorialSectionProps {
   ctaLink?: string;
   imageRight?: boolean;
   fullWidth?: boolean;
+  className?: string;
+  style?: CSSProperties;
 }
 
 export default function EditorialSection({
@@ -21,10 +25,17 @@ export default function EditorialSection({
   ctaLink,
   imageRight = false,
   fullWidth = false,
+  className = "",
+  style,
 }: EditorialSectionProps) {
+  const inPlasmicCanvas = !!usePlasmicCanvasContext();
+
   if (fullWidth) {
     return (
-      <section className="relative w-full h-[60vh] md:h-[70vh] flex items-center justify-center overflow-hidden bg-primary-black">
+      <section
+        className={`relative w-full ${inPlasmicCanvas ? "min-h-[520px]" : "h-[60vh] md:h-[70vh]"} flex items-center justify-center overflow-hidden bg-primary-black ${className}`}
+        style={style}
+      >
         {/* Background Image */}
         <div className="absolute inset-0 bg-primary-black">
           <div className="absolute inset-0 flex items-center justify-center text-muted-gray/10 font-serif text-[10vw] uppercase select-none tracking-widest pointer-events-none z-0">
@@ -64,7 +75,10 @@ export default function EditorialSection({
   }
 
   return (
-    <section className="py-20 md:py-32 bg-primary-black px-6 md:px-12 border-b border-muted-gray/10 overflow-hidden">
+    <section
+      className={`py-20 md:py-32 bg-primary-black px-6 md:px-12 border-b border-muted-gray/10 overflow-hidden ${className}`}
+      style={style}
+    >
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
         {/* Image Column */}
         <ScrollReveal

@@ -1,7 +1,16 @@
 import React from "react";
+import type { CSSProperties } from "react";
 import ScrollReveal from "./ScrollReveal";
 
-export default function BenefitsSection() {
+interface BenefitsSectionProps {
+  className?: string;
+  style?: CSSProperties;
+}
+
+export default function BenefitsSection({
+  className = "",
+  style,
+}: BenefitsSectionProps) {
   const benefits = [
     {
       title: "Authentic Velixir",
@@ -46,7 +55,10 @@ export default function BenefitsSection() {
   ];
 
   return (
-    <section className="py-20 bg-primary-black px-6 md:px-12 border-b border-muted-gray/10 text-ivory overflow-hidden">
+    <section
+      className={`py-20 bg-primary-black px-6 md:px-12 border-b border-muted-gray/10 text-ivory overflow-hidden ${className}`}
+      style={style}
+    >
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 text-center">
           {benefits.map((benefit, idx) => (
