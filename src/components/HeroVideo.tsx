@@ -1,6 +1,7 @@
 "use client";
 
 import React, { type CSSProperties, useState } from "react";
+import Image from "next/image";
 import { usePlasmicCanvasContext } from "@plasmicapp/loader-nextjs";
 import Button from "./Button";
 import { urlFor } from "@/sanity/lib/image";
@@ -33,7 +34,19 @@ export default function HeroVideo({
     setVideoError(true);
   };
 
-  const posterUrl = heroPoster ? urlFor(heroPoster).url() : undefined;
+  // Robust poster URL resolution
+  let posterUrl: string | undefined = undefined;
+  if (heroPoster) {
+    if (typeof heroPoster === "string") {
+      posterUrl = heroPoster;
+    } else {
+      try {
+        posterUrl = urlFor(heroPoster).url();
+      } catch (e) {
+        console.warn("Failed to generate image URL from Sanity:", e);
+      }
+    }
+  }
 
   return (
     <section
@@ -46,8 +59,8 @@ export default function HeroVideo({
       {/* Decorative Golden Stardust Layer */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(5,5,5,0.4),rgba(5,5,5,0.4))] z-10 pointer-events-none" />
 
-      {/* Hero Video Element */}
-      {!inPlasmicCanvas && !videoError && heroVideo && (
+      {/* Hero Video Element or Poster Image Fallback */}
+      {!inPlasmicCanvas && !videoError && heroVideo ? (
         <video
           autoPlay
           muted
@@ -59,6 +72,19 @@ export default function HeroVideo({
         >
           <source src={heroVideo} type="video/mp4" onError={handleVideoError} />
         </video>
+      ) : (
+        posterUrl && (
+          <div className="absolute inset-0 z-0">
+            <Image
+              src={posterUrl}
+              alt="Hero Poster Fallback"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover opacity-60"
+            />
+          </div>
+        )
       )}
 
       {/* Custom Vignette/Overlay for cinematic feel */}

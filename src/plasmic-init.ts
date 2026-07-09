@@ -48,7 +48,7 @@ PLASMIC.registerComponent(VelixirHeroVideo, {
     video: {
       type: "string",
       displayName: "Video (Đường dẫn hoặc URL)",
-      defaultValue: "/videos/hero.mp4",
+      defaultValue: "/video/video%20draft%20hero%20section.mp4",
     },
     posterImage: {
       type: "string",
@@ -96,9 +96,30 @@ PLASMIC.registerComponent(VelixirProductGrid, {
       displayName: "Mô tả ngắn",
       defaultValue: "Discover fragrances shaped by legends, crafted for modern icons.",
     },
+    eyebrow: {
+      type: "string",
+      displayName: "Nhãn nhỏ",
+      defaultValue: "The Collection",
+    },
     collectionSlug: {
       type: "string",
       displayName: "Bộ sưu tập (Slug)",
+    },
+    maxItems: {
+      type: "number",
+      displayName: "Số sản phẩm tối đa",
+      defaultValue: 8,
+    },
+    spacing: {
+      type: "choice",
+      displayName: "Khoảng cách trên dưới",
+      options: ["compact", "normal", "spacious"],
+      defaultValue: "spacious",
+    },
+    showHeader: {
+      type: "boolean",
+      displayName: "Hiện tiêu đề khối",
+      defaultValue: true,
     },
   },
 });
@@ -122,9 +143,30 @@ PLASMIC.registerComponent(VelixirProductCarousel, {
       displayName: "Mô tả ngắn",
       defaultValue: "Swipe to discover scent stories",
     },
+    eyebrow: {
+      type: "string",
+      displayName: "Nhãn nhỏ",
+      defaultValue: "Featured",
+    },
     collectionSlug: {
       type: "string",
       displayName: "Bộ sưu tập (Slug)",
+    },
+    maxItems: {
+      type: "number",
+      displayName: "Số sản phẩm tối đa",
+      defaultValue: 8,
+    },
+    spacing: {
+      type: "choice",
+      displayName: "Khoảng cách trên dưới",
+      options: ["compact", "normal", "spacious"],
+      defaultValue: "normal",
+    },
+    showHeader: {
+      type: "boolean",
+      displayName: "Hiện tiêu đề khối",
+      defaultValue: true,
     },
   },
 });
@@ -151,6 +193,11 @@ PLASMIC.registerComponent(VelixirCollectionBanner, {
     image: {
       type: "string",
       displayName: "Hình ảnh (URL)",
+    },
+    minHeight: {
+      type: "string",
+      displayName: "Chiều cao tối thiểu trong editor",
+      defaultValue: "520px",
     },
     primaryCtaText: {
       type: "string",
@@ -279,6 +326,11 @@ PLASMIC.registerComponent(VelixirCTABanner, {
       displayName: "Nội dung",
       defaultValue: "Discover the full fragrance universe of Velixir.",
     },
+    eyebrow: {
+      type: "string",
+      displayName: "Nhãn nhỏ",
+      defaultValue: "Velixir Parfums",
+    },
     primaryCtaText: {
       type: "string",
       displayName: "Chữ nút chính",
@@ -298,6 +350,12 @@ PLASMIC.registerComponent(VelixirCTABanner, {
       type: "string",
       displayName: "Đường dẫn nút phụ",
       defaultValue: "https://shopee.vn/",
+    },
+    spacing: {
+      type: "choice",
+      displayName: "Khoảng cách trên dưới",
+      options: ["compact", "normal", "spacious"],
+      defaultValue: "normal",
     },
   },
 });
