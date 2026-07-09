@@ -46,6 +46,35 @@ export const allProductsQuery = groq`
   }
 `
 
+export const productsByCollectionQuery = groq`
+  *[_type == "product" && isPublished == true && collection == $collectionSlug] | order(sortOrder asc, _createdAt desc) {
+    slug,
+    name,
+    subtitle,
+    priceText,
+    priceNumber,
+    sizes,
+    gender,
+    collection,
+    scentFamily,
+    shortDescription,
+    description,
+    notes,
+    topNotes,
+    heartNotes,
+    baseNotes,
+    mood,
+    mainImage,
+    hoverImage,
+    gallery,
+    shopeeUrl,
+    tiktokUrl,
+    otherMarketplaceUrls,
+    isFeatured,
+    sortOrder
+  }
+`
+
 export const productBySlugQuery = groq`
   *[_type == "product" && slug.current == $slug && isPublished == true][0] {
     "slug": slug.current,

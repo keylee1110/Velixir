@@ -17,7 +17,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const tiktokUrl = product.tiktokUrl || "https://www.tiktok.com/";
 
   // Image resolution helper
-  let imageUrl = "/images/product-placeholder.png";
+  let imageUrl: string | undefined;
   if (typeof product.image === "string" && product.image) {
     imageUrl = product.image;
   } else if (product.mainImage) {
