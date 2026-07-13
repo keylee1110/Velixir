@@ -20,8 +20,8 @@ interface HeroVideoProps {
 export default function HeroVideo({
   heroTitle = "Redefining Luxury",
   heroSubtitle = "VELIXIR PARFUMS",
-  heroVideo = "/video/video%20draft%20hero%20section.mp4",
-  heroPoster,
+  heroVideo = "/videos/hero.mp4",
+  heroPoster = "/images/hero-poster.jpg",
   heroPrimaryCTA = { text: "Discover Collection", link: "/fragrances" },
   heroSecondaryCTA = { text: "Shop on Shopee", link: "https://shopee.vn/" },
   className = "",
@@ -59,33 +59,28 @@ export default function HeroVideo({
       {/* Decorative Golden Stardust Layer */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(5,5,5,0.4),rgba(5,5,5,0.4))] z-10 pointer-events-none" />
 
-      {/* Hero Video Element or Poster Image Fallback */}
+      {posterUrl && (
+        <div className="absolute inset-0 z-0">
+          <Image src={posterUrl} alt="" fill priority sizes="100vw" className="object-cover opacity-60" />
+        </div>
+      )}
+
+      {/* Hero Video Element; poster remains visible for reduced motion and failures. */}
       {!inPlasmicCanvas && !videoError && heroVideo ? (
         <video
+          aria-hidden="true"
           autoPlay
           muted
           loop
           playsInline
           onError={handleVideoError}
           poster={posterUrl}
-          className="absolute top-0 left-0 w-full h-full object-cover z-0 transition-opacity duration-1000 opacity-60"
+          preload="metadata"
+          className="hero-motion-media absolute top-0 left-0 w-full h-full object-cover z-0 transition-opacity duration-1000 opacity-60"
         >
           <source src={heroVideo} type="video/mp4" onError={handleVideoError} />
         </video>
-      ) : (
-        posterUrl && (
-          <div className="absolute inset-0 z-0">
-            <Image
-              src={posterUrl}
-              alt="Hero Poster Fallback"
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover opacity-60"
-            />
-          </div>
-        )
-      )}
+      ) : null}
 
       {/* Custom Vignette/Overlay for cinematic feel */}
       <div className="absolute inset-0 bg-gradient-to-t from-primary-black via-transparent to-primary-black/80 z-10" />

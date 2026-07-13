@@ -59,18 +59,6 @@ export default async function StoryPage() {
   const shopeeUrl = settingsData?.shopeeUrl || "https://shopee.vn/";
   const tiktokUrl = settingsData?.tiktokUrl || "https://www.tiktok.com/";
 
-  // Image helpers
-  const getStoryImage = (index: number, fallback: string) => {
-    if (storyData?.images && storyData.images[index]) {
-      try {
-        return urlFor(storyData.images[index]).url();
-      } catch (e) {
-        console.warn("Failed to parse story image at index " + index, e);
-      }
-    }
-    return fallback;
-  };
-
   return (
     <>
       <AnnouncementBar />
@@ -121,7 +109,7 @@ export default async function StoryPage() {
                     let imgUrl = "";
                     try {
                       imgUrl = urlFor(img).url();
-                    } catch (e) {
+                    } catch {
                       return null;
                     }
                     return (

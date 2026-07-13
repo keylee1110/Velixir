@@ -26,7 +26,8 @@ export const allProductsQuery = groq`
     priceNumber,
     sizes,
     gender,
-    collection,
+    "collectionSlug": coalesce(collectionRef->slug.current, collection),
+    "collectionTitle": coalesce(collectionRef->title, collection),
     scentFamily,
     shortDescription,
     description,
@@ -42,12 +43,13 @@ export const allProductsQuery = groq`
     tiktokUrl,
     otherMarketplaceUrls,
     isFeatured,
-    sortOrder
+    sortOrder,
+    marketplaceAvailability
   }
 `
 
 export const productsByCollectionQuery = groq`
-  *[_type == "product" && isPublished == true && collection == $collectionSlug] | order(sortOrder asc, _createdAt desc) {
+  *[_type == "product" && isPublished == true && (collectionRef->slug.current == $collectionSlug || collection == $collectionSlug)] | order(sortOrder asc, _createdAt desc) {
     slug,
     name,
     subtitle,
@@ -55,7 +57,8 @@ export const productsByCollectionQuery = groq`
     priceNumber,
     sizes,
     gender,
-    collection,
+    "collectionSlug": coalesce(collectionRef->slug.current, collection),
+    "collectionTitle": coalesce(collectionRef->title, collection),
     scentFamily,
     shortDescription,
     description,
@@ -71,7 +74,8 @@ export const productsByCollectionQuery = groq`
     tiktokUrl,
     otherMarketplaceUrls,
     isFeatured,
-    sortOrder
+    sortOrder,
+    marketplaceAvailability
   }
 `
 
@@ -84,7 +88,8 @@ export const productBySlugQuery = groq`
     priceNumber,
     sizes,
     gender,
-    collection,
+    "collectionSlug": coalesce(collectionRef->slug.current, collection),
+    "collectionTitle": coalesce(collectionRef->title, collection),
     scentFamily,
     shortDescription,
     description,
@@ -99,7 +104,8 @@ export const productBySlugQuery = groq`
     shopeeUrl,
     tiktokUrl,
     otherMarketplaceUrls,
-    isFeatured
+    isFeatured,
+    marketplaceAvailability
   }
 `
 
@@ -179,76 +185,5 @@ export const allPoliciesQuery = groq`
     "slug": slug.current,
     content,
     type
-  }
-`
-
-// Page Builder Queries
-export const pageBySlugAndTypeQuery = groq`
-  *[_type == "page" && slug.current == $slug && pageType == $pageType && isPublished == true][0] {
-    title,
-    "slug": slug.current,
-    pageType,
-    seoTitle,
-    seoDescription,
-    isPublished,
-    sections[] {
-      ...,
-      _type,
-      // Hydrate selected products in quick shop, product grid and slider
-      selectedProducts[]-> {
-        slug,
-        name,
-        subtitle,
-        priceText,
-        priceNumber,
-        mainImage,
-        hoverImage,
-        shopeeUrl,
-        tiktokUrl,
-        notes
-      },
-      // Hydrate selected articles in lendoLabPreviewSection
-      selectedArticles[]-> {
-        title,
-        "slug": slug.current,
-        excerpt,
-        coverImage,
-        publishedAt
-      }
-    }
-  }
-`
-
-export const homepagePageQuery = groq`
-  *[_type == "page" && pageType == "homepage" && isPublished == true][0] {
-    title,
-    "slug": slug.current,
-    pageType,
-    seoTitle,
-    seoDescription,
-    isPublished,
-    sections[] {
-      ...,
-      _type,
-      selectedProducts[]-> {
-        slug,
-        name,
-        subtitle,
-        priceText,
-        priceNumber,
-        mainImage,
-        hoverImage,
-        shopeeUrl,
-        tiktokUrl,
-        notes
-      },
-      selectedArticles[]-> {
-        title,
-        "slug": slug.current,
-        excerpt,
-        coverImage,
-        publishedAt
-      }
-    }
   }
 `

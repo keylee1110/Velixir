@@ -10,8 +10,9 @@ import Button from "@/components/Button";
 import ScrollReveal from "@/components/ScrollReveal";
 import { products as fallbackProducts } from "@/data/products";
 import { client } from "@/sanity/lib/client";
-import { homepageQuery, allProductsQuery, siteSettingsQuery } from "@/sanity/lib/queries";
+import { homepageQuery, allProductsQuery, allArticlesQuery, siteSettingsQuery } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
+import type { LendoLabArticle, Product, SiteSettings } from "@/lib/types";
 import type { Metadata } from "next";
 
 // Plasmic imports
@@ -54,11 +55,17 @@ export default async function Home() {
   }
 
   // Fetch Sanity settings & data for fallback homepage / layout wrapper
-  let settingsData: any = null;
+  let settingsData: SiteSettings | null = null;
+  let productsData: Product[] = [];
+  let articlesData: LendoLabArticle[] = [];
   try {
-    settingsData = await client.fetch(siteSettingsQuery);
+    [settingsData, productsData, articlesData] = await Promise.all([
+      client.fetch(siteSettingsQuery),
+      client.fetch(allProductsQuery),
+      client.fetch(allArticlesQuery),
+    ]);
   } catch (error) {
-    console.warn("Failed to fetch settings from Sanity:", error);
+    console.error("Failed to fetch homepage content from Sanity:", error);
   }
 
   const shopeeUrl = settingsData?.shopeeUrl || "https://shopee.vn/";
@@ -80,6 +87,7 @@ export default async function Home() {
             plasmicData={plasmicData}
             component={pageMeta.displayName}
             pageParams={pageMeta.params}
+            contentData={{ products: productsData, articles: articlesData }}
           />
         </main>
         <Footer />
@@ -89,15 +97,8 @@ export default async function Home() {
 
   // FALLBACK HOMEPAGE
   let homepageData: any = null;
-  let productsData: any[] = [];
-
   try {
-    const [home, prods] = await Promise.all([
-      client.fetch(homepageQuery),
-      client.fetch(allProductsQuery),
-    ]);
-    homepageData = home;
-    productsData = prods || [];
+    homepageData = await client.fetch(homepageQuery);
   } catch (error) {
     console.warn("Failed to fetch homepage data from Sanity, using static fallback:", error);
   }
@@ -211,4 +212,4 @@ export default async function Home() {
   );
 }
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;

@@ -64,9 +64,17 @@ export default defineType({
     }),
     defineField({
       name: 'collection',
-      title: 'Bộ sưu tập',
+      title: 'Bộ sưu tập cũ (chỉ để chuyển đổi dữ liệu)',
       type: 'string',
-      description: 'Ví dụ: The Mythological Legends',
+      hidden: true,
+      readOnly: true,
+    }),
+    defineField({
+      name: 'collectionRef',
+      title: 'Bộ sưu tập',
+      type: 'reference',
+      to: [{ type: 'collection' }],
+      description: 'Chọn từ danh sách để bộ lọc website và Plasmic luôn dùng đúng slug.',
     }),
     defineField({
       name: 'scentFamily',
@@ -188,6 +196,20 @@ export default defineType({
       type: 'boolean',
       initialValue: true,
       description: 'Bật/Tắt hiển thị sản phẩm trên toàn bộ website',
+    }),
+    defineField({
+      name: 'marketplaceAvailability',
+      title: 'Tình trạng trên sàn',
+      type: 'string',
+      initialValue: 'check-marketplace',
+      options: {
+        list: [
+          { title: 'Kiểm tra tình trạng trên sàn', value: 'check-marketplace' },
+          { title: 'Tạm ngừng bán', value: 'unavailable' },
+        ],
+        layout: 'radio',
+      },
+      description: 'Không nhập số lượng tồn tại đây. Shopee/TikTok là nguồn tồn kho chính thức.',
     }),
     defineField({
       name: 'sortOrder',

@@ -41,7 +41,7 @@ yarn-error.log*
 next-env.d.ts
 
 # agents config
-.agents/
+#.agents/
 
 # next-start logs
 .next-start.*.log

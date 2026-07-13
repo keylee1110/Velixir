@@ -2,11 +2,21 @@
 
 import React, { useState } from "react";
 import ProductCard from "./ProductCard";
-import { Product } from "@/data/products";
+import { resolveSlug, type Product } from "@/lib/types";
 import ScrollReveal from "./ScrollReveal";
 
 interface FragranceCollectionProps {
   products: Product[];
+}
+
+// Prefer the explicit Sanity gender field; fall back to subtitle keywords.
+// Uses word boundaries so "Women" is not counted as "men".
+function matchesGender(product: Product, tab: "men" | "women") {
+  if (product.gender) {
+    return tab === "men" ? product.gender === "male" : product.gender === "female";
+  }
+  const subtitle = (product.subtitle || "").toLowerCase();
+  return tab === "men" ? /\bmen\b/.test(subtitle) : /\bwomen\b/.test(subtitle);
 }
 
 export default function FragranceCollection({ products }: FragranceCollectionProps) {
@@ -14,9 +24,7 @@ export default function FragranceCollection({ products }: FragranceCollectionPro
 
   const filteredProducts = products.filter((product) => {
     if (activeTab === "all") return true;
-    if (activeTab === "men") return product.subtitle.toLowerCase().includes("men");
-    if (activeTab === "women") return product.subtitle.toLowerCase().includes("women");
-    return true;
+    return matchesGender(product, activeTab);
   });
 
   return (
@@ -39,7 +47,7 @@ export default function FragranceCollection({ products }: FragranceCollectionPro
             : "text-muted-gray border-transparent hover:text-ivory"
             }`}
         >
-          Male ({products.filter(p => p.subtitle.toLowerCase().includes("men")).length})
+          Male ({products.filter(p => matchesGender(p, "men")).length})
         </button>
         <button
           onClick={() => setActiveTab("women")}
@@ -48,7 +56,7 @@ export default function FragranceCollection({ products }: FragranceCollectionPro
             : "text-muted-gray border-transparent hover:text-ivory"
             }`}
         >
-          Female ({products.filter(p => p.subtitle.toLowerCase().includes("women")).length})
+          Female ({products.filter(p => matchesGender(p, "women")).length})
         </button>
       </div>
 
@@ -61,7 +69,7 @@ export default function FragranceCollection({ products }: FragranceCollectionPro
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 w-full">
           {filteredProducts.map((product, idx) => (
             <ScrollReveal
-              key={`${product.slug}-${activeTab}`}
+              key={`${resolveSlug(product.slug) || idx}-${activeTab}`}
               delay={idx * 100}
               direction="up"
               distance={25}

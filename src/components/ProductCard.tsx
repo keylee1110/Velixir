@@ -2,19 +2,23 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { urlFor } from "@/sanity/lib/image";
+import MarketplaceLink from "./MarketplaceLink";
+import { isValidProductMarketplaceUrl } from "@/lib/marketplace";
+import { resolveSlug, type Product } from "@/lib/types";
 
 interface ProductCardProps {
-  product: any; // Allow either static Product or Sanity fetched product
+  // Accepts both static products (data/products.ts) and Sanity fetched products
+  product: Product;
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
   const name = product.name || "";
-  const slug = typeof product.slug === "string" ? product.slug : product.slug?.current || "";
+  const slug = resolveSlug(product.slug);
   const subtitle = product.subtitle || "";
   const price = product.price || product.priceText || "";
   const notes = product.notes || [];
-  const shopeeUrl = product.shopeeUrl || "https://shopee.vn/";
-  const tiktokUrl = product.tiktokUrl || "https://www.tiktok.com/";
+  const shopeeUrl = isValidProductMarketplaceUrl(product.shopeeUrl) ? product.shopeeUrl : null;
+  const tiktokUrl = isValidProductMarketplaceUrl(product.tiktokUrl) ? product.tiktokUrl : null;
 
   // Image resolution helper
   let imageUrl: string | undefined;
@@ -78,24 +82,25 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* Marketplace Action Links */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-3 mt-auto pt-4 border-t border-muted-gray/10 z-10">
-        <a
+        {shopeeUrl && <MarketplaceLink
           href={shopeeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="min-w-0 px-2 text-center font-sans text-[0.62rem] tracking-[0.08em] text-ivory/80 hover:text-primary-black hover:bg-ivory border border-ivory/20 hover:border-ivory py-3 transition-all duration-300 uppercase font-medium hover:scale-102 leading-none"
+          marketplace="shopee"
+          productName={name}
+          className="min-h-11 min-w-0 px-2 flex items-center justify-center text-center font-sans text-[0.62rem] tracking-[0.08em] text-ivory/80 hover:text-primary-black hover:bg-ivory border border-ivory/20 hover:border-ivory py-3 transition-all duration-300 uppercase font-medium leading-none"
           aria-label={`Shop ${name} on Shopee`}
         >
           Shopee
-        </a>
-        <a
+        </MarketplaceLink>}
+        {tiktokUrl && <MarketplaceLink
           href={tiktokUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="min-w-0 px-2 text-center font-sans text-[0.62rem] tracking-[0.08em] text-primary-black bg-champagne-gold hover:bg-transparent hover:text-champagne-gold border border-champagne-gold py-3 transition-all duration-300 uppercase font-semibold hover:scale-102 leading-none"
+          marketplace="tiktok"
+          productName={name}
+          className="min-h-11 min-w-0 px-2 flex items-center justify-center text-center font-sans text-[0.62rem] tracking-[0.08em] text-primary-black bg-champagne-gold hover:bg-transparent hover:text-champagne-gold border border-champagne-gold py-3 transition-all duration-300 uppercase font-semibold leading-none"
           aria-label={`Shop ${name} on TikTok Shop`}
         >
           TikTok
-        </a>
+        </MarketplaceLink>}
+        {!shopeeUrl && !tiktokUrl && <span className="col-span-full py-3 text-[0.65rem] uppercase tracking-widest text-muted-gray">Kiểm tra tình trạng trên sàn</span>}
       </div>
     </div>
   );

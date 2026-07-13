@@ -5,6 +5,7 @@ import founderStory from './founderStory'
 import lendoLabArticle from './lendoLabArticle'
 import policy from './policy'
 import contactSubmission from './contactSubmission'
+import collection from './collection'
 
 export const schemaTypes = [
   siteSettings,
@@ -14,4 +15,5 @@ export const schemaTypes = [
   lendoLabArticle,
   policy,
   contactSubmission,
+  collection,
 ]

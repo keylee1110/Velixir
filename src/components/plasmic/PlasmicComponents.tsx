@@ -1,12 +1,9 @@
 "use client";
 
-import React, { type CSSProperties, useEffect, useState } from "react";
+import React, { type CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePlasmicCanvasContext } from "@plasmicapp/loader-nextjs";
-import { client } from "@/sanity/lib/client";
-import { allProductsQuery, productsByCollectionQuery, allArticlesQuery } from "@/sanity/lib/queries";
-import { products as fallbackProducts } from "@/data/products";
 import HeroVideo from "@/components/HeroVideo";
 import ProductGrid from "@/components/ProductGrid";
 import EditorialSection from "@/components/EditorialSection";
@@ -15,6 +12,9 @@ import ProductCard from "@/components/ProductCard";
 import ScrollReveal from "@/components/ScrollReveal";
 
 import { urlFor } from "@/sanity/lib/image";
+import { usePlasmicContent } from "./PlasmicContentContext";
+import { resolveSlug, type Product } from "@/lib/types";
+import type { SanityImageSource } from "@sanity/image-url";
 
 type PlasmicStyleProps = {
   className?: string;
@@ -23,7 +23,21 @@ type PlasmicStyleProps = {
 
 type SectionSpacing = "compact" | "normal" | "spacious";
 
-const DEFAULT_HERO_VIDEO = "/video/video%20draft%20hero%20section.mp4";
+/** Image props coming from Plasmic are URLs; Sanity image objects also supported. */
+type PlasmicImageValue = string | SanityImageSource;
+
+function resolveImageUrl(image: PlasmicImageValue | undefined, fallback: string): string {
+  if (!image) return fallback;
+  if (typeof image === "string") return image;
+  try {
+    return urlFor(image).url();
+  } catch (e) {
+    console.warn("Failed to resolve image:", e);
+    return fallback;
+  }
+}
+
+const DEFAULT_HERO_VIDEO = "/videos/hero.mp4";
 
 function getSectionPadding(spacing: SectionSpacing = "normal") {
   switch (spacing) {
@@ -48,12 +62,20 @@ function normalizeSlug(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function fetchProducts(collectionSlug?: string) {
+function resolveProducts(products: Product[], collectionSlug?: string) {
   const slug = normalizeSlug(collectionSlug);
-  if (slug) {
-    return client.fetch(productsByCollectionQuery, { collectionSlug: slug });
-  }
-  return client.fetch(allProductsQuery);
+  return slug ? products.filter((product) => product.collectionSlug === slug) : products;
+}
+
+interface VelixirHeroVideoProps extends PlasmicStyleProps {
+  title?: string;
+  subtitle?: string;
+  video?: string;
+  posterImage?: string;
+  primaryCtaText?: string;
+  primaryCtaUrl?: string;
+  secondaryCtaText?: string;
+  secondaryCtaUrl?: string;
 }
 
 // 1. VelixirHeroVideo
@@ -68,7 +90,7 @@ export function VelixirHeroVideo({
   secondaryCtaUrl = "https://shopee.vn/",
   className,
   style,
-}: any & PlasmicStyleProps) {
+}: VelixirHeroVideoProps) {
   return (
     <HeroVideo
       heroTitle={title}
@@ -83,6 +105,16 @@ export function VelixirHeroVideo({
   );
 }
 
+interface VelixirProductSectionProps extends PlasmicStyleProps {
+  title?: string;
+  subtitle?: string;
+  eyebrow?: string;
+  collectionSlug?: string;
+  maxItems?: number;
+  spacing?: SectionSpacing;
+  showHeader?: boolean;
+}
+
 // 2. VelixirProductGrid
 export function VelixirProductGrid({
   title = "EVERY MYTH HAS ITS SCENT",
@@ -94,25 +126,10 @@ export function VelixirProductGrid({
   showHeader = true,
   className = "",
   style,
-}: any & PlasmicStyleProps) {
-  const [products, setProducts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
+}: VelixirProductSectionProps) {
+  const content = usePlasmicContent();
+  const products = resolveProducts(content.products, collectionSlug).slice(0, clampItems(maxItems, 8, 24));
   const inPlasmicCanvas = !!usePlasmicCanvasContext();
-
-  useEffect(() => {
-    fetchProducts(collectionSlug)
-      .then((data) => {
-        const resolvedProducts = data?.length ? data : fallbackProducts;
-        setProducts(resolvedProducts.slice(0, clampItems(maxItems, 8, 24)));
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Failed to load products in Plasmic Grid:", err);
-        setProducts(fallbackProducts.slice(0, clampItems(maxItems, 8, 24)));
-        setLoading(false);
-      });
-  }, [collectionSlug, maxItems]);
 
   return (
     <section
@@ -137,11 +154,7 @@ export function VelixirProductGrid({
             )}
           </ScrollReveal>
         )}
-        {loading ? (
-          <div className="flex justify-center py-12 text-champagne-gold font-sans text-xs uppercase tracking-widest">
-            Loading collection...
-          </div>
-        ) : products.length === 0 ? (
+        {products.length === 0 ? (
           <div className="text-center py-12 text-muted-gray font-sans text-xs uppercase tracking-widest border border-dashed border-muted-gray/20 rounded-lg p-6">
             {inPlasmicCanvas 
               ? `No products found for collection "${collectionSlug || "all"}". Add products in Sanity with collection "${collectionSlug || ""}" or leave blank to show all.`
@@ -166,25 +179,10 @@ export function VelixirProductCarousel({
   showHeader = true,
   className = "",
   style,
-}: any & PlasmicStyleProps) {
-  const [products, setProducts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
+}: VelixirProductSectionProps) {
+  const content = usePlasmicContent();
+  const products = resolveProducts(content.products, collectionSlug).slice(0, clampItems(maxItems, 8, 24));
   const inPlasmicCanvas = !!usePlasmicCanvasContext();
-
-  useEffect(() => {
-    fetchProducts(collectionSlug)
-      .then((data) => {
-        const resolvedProducts = data?.length ? data : fallbackProducts;
-        setProducts(resolvedProducts.slice(0, clampItems(maxItems, 8, 24)));
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Failed to load products in Plasmic Carousel:", err);
-        setProducts(fallbackProducts.slice(0, clampItems(maxItems, 8, 24)));
-        setLoading(false);
-      });
-  }, [collectionSlug, maxItems]);
 
   return (
     <section
@@ -210,11 +208,7 @@ export function VelixirProductCarousel({
           </ScrollReveal>
         )}
 
-        {loading ? (
-          <div className="flex justify-center py-12 text-champagne-gold font-sans text-xs uppercase tracking-widest">
-            Loading products...
-          </div>
-        ) : products.length === 0 ? (
+        {products.length === 0 ? (
           <div className="text-center py-12 text-muted-gray font-sans text-xs uppercase tracking-widest border border-dashed border-muted-gray/20 rounded-lg p-6 w-full">
             {inPlasmicCanvas 
               ? `No products found for collection "${collectionSlug || "all"}". Add products in Sanity with collection "${collectionSlug || ""}" or leave blank to show all.`
@@ -223,7 +217,7 @@ export function VelixirProductCarousel({
         ) : (
           <div className="flex overflow-x-auto gap-6 pb-8 snap-x snap-mandatory no-scrollbar scroll-smooth">
             {products.map((product) => (
-              <div key={product.slug?.current || product.slug} className="min-w-[280px] sm:min-w-[320px] max-w-[360px] snap-start flex-shrink-0">
+              <div key={resolveSlug(product.slug)} className="min-w-[280px] sm:min-w-[320px] max-w-[360px] snap-start flex-shrink-0">
                 <ProductCard product={product} />
               </div>
             ))}
@@ -232,6 +226,15 @@ export function VelixirProductCarousel({
       </div>
     </section>
   );
+}
+
+interface VelixirCollectionBannerProps extends PlasmicStyleProps {
+  title?: string;
+  subtitle?: string;
+  image?: PlasmicImageValue;
+  minHeight?: string;
+  primaryCtaText?: string;
+  primaryCtaUrl?: string;
 }
 
 // 4. VelixirCollectionBanner
@@ -244,16 +247,9 @@ export function VelixirCollectionBanner({
   primaryCtaUrl = "/fragrances",
   className = "",
   style,
-}: any & PlasmicStyleProps) {
+}: VelixirCollectionBannerProps) {
   const inPlasmicCanvas = !!usePlasmicCanvasContext();
-  let resolvedImageUrl = "/images/campaign.jpg";
-  if (image) {
-    try {
-      resolvedImageUrl = typeof image === "string" ? image : urlFor(image).url();
-    } catch (e) {
-      console.warn("Failed to resolve banner image:", e);
-    }
-  }
+  const resolvedImageUrl = resolveImageUrl(image, "/images/campaign.jpg");
 
   return (
     <section
@@ -295,6 +291,16 @@ export function VelixirCollectionBanner({
   );
 }
 
+interface VelixirEditorialSectionProps extends PlasmicStyleProps {
+  title?: string;
+  description?: string;
+  image?: PlasmicImageValue;
+  primaryCtaText?: string;
+  primaryCtaUrl?: string;
+  imageRight?: boolean;
+  fullWidth?: boolean;
+}
+
 // 5. VelixirEditorialSection
 export function VelixirEditorialSection({
   title = "INSPIRED BY LEGENDS",
@@ -306,15 +312,8 @@ export function VelixirEditorialSection({
   fullWidth = false,
   className,
   style,
-}: any & PlasmicStyleProps) {
-  let resolvedImageUrl = "/images/story.jpg";
-  if (image) {
-    try {
-      resolvedImageUrl = typeof image === "string" ? image : urlFor(image).url();
-    } catch (e) {
-      console.warn("Failed to resolve editorial image:", e);
-    }
-  }
+}: VelixirEditorialSectionProps) {
+  const resolvedImageUrl = resolveImageUrl(image, "/images/story.jpg");
 
   return (
     <EditorialSection
@@ -331,6 +330,12 @@ export function VelixirEditorialSection({
   );
 }
 
+interface VelixirFounderQuoteProps extends PlasmicStyleProps {
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+}
+
 // 6. VelixirFounderQuote
 export function VelixirFounderQuote({
   eyebrow = "A MESSAGE FROM THE FOUNDER",
@@ -338,7 +343,7 @@ export function VelixirFounderQuote({
   description = "Myths are not stories that never happened, but stories that happen over and over again.",
   className = "",
   style,
-}: any & PlasmicStyleProps) {
+}: VelixirFounderQuoteProps) {
   return (
     <section
       className={`py-24 md:py-32 bg-primary-black px-6 md:px-12 border-b border-muted-gray/10 text-center relative overflow-hidden w-full text-ivory ${className}`}
@@ -364,29 +369,20 @@ export function VelixirFounderQuote({
   );
 }
 
+interface VelixirLendoLabPreviewProps extends PlasmicStyleProps {
+  title?: string;
+  subtitle?: string;
+}
+
 // 7. VelixirLendoLabPreview
 export function VelixirLendoLabPreview({
   title = "THE LENDO-LAB DIARY",
   subtitle = "Insights into modern scent chemistry and ancient inspirations.",
   className = "",
   style,
-}: any & PlasmicStyleProps) {
-  const [articles, setArticles] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
+}: VelixirLendoLabPreviewProps) {
+  const { articles } = usePlasmicContent();
   const inPlasmicCanvas = !!usePlasmicCanvasContext();
-
-  useEffect(() => {
-    client.fetch(allArticlesQuery)
-      .then((data) => {
-        setArticles((data || []).slice(0, 3));
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Failed to load Lendo Lab in Plasmic component:", err);
-        setLoading(false);
-      });
-  }, []);
 
   return (
     <section
@@ -408,11 +404,7 @@ export function VelixirLendoLabPreview({
           )}
         </ScrollReveal>
 
-        {loading ? (
-          <div className="flex justify-center py-12 text-champagne-gold font-sans text-xs uppercase tracking-widest">
-            Loading articles...
-          </div>
-        ) : articles.length === 0 ? (
+        {articles.length === 0 ? (
           <div className="text-center py-12 text-muted-gray font-sans text-xs uppercase tracking-widest border border-dashed border-muted-gray/20 rounded-lg p-6 w-full">
             {inPlasmicCanvas 
               ? "No Lendo-Lab articles found. Add articles in Sanity to display them here."
@@ -420,15 +412,8 @@ export function VelixirLendoLabPreview({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {articles.map((article) => {
-              let covImage = "/images/story.jpg";
-              if (article.coverImage) {
-                try {
-                  covImage = urlFor(article.coverImage).url();
-                } catch (e) {
-                  console.warn("Failed to resolve cover image:", e);
-                }
-              }
+            {articles.slice(0, 3).map((article) => {
+              const covImage = resolveImageUrl(article.coverImage, "/images/story.jpg");
               return (
                 <div key={article.slug} className="group flex flex-col bg-[#0b0b0b] border border-muted-gray/10 hover:border-champagne-gold/20 p-6 transition-all duration-300">
                   <Link href={`/lendo-lab/${article.slug}`} className="block relative aspect-[16/10] overflow-hidden mb-6 bg-[#070707]">
@@ -461,6 +446,17 @@ export function VelixirLendoLabPreview({
   );
 }
 
+interface VelixirCTABannerProps extends PlasmicStyleProps {
+  title?: string;
+  description?: string;
+  eyebrow?: string;
+  primaryCtaText?: string;
+  primaryCtaUrl?: string;
+  secondaryCtaText?: string;
+  secondaryCtaUrl?: string;
+  spacing?: SectionSpacing;
+}
+
 // 8. VelixirCTABanner
 export function VelixirCTABanner({
   title = "EXPLORE THE VELIXIR CATALOGUE",
@@ -473,7 +469,7 @@ export function VelixirCTABanner({
   spacing = "normal",
   className = "",
   style,
-}: any & PlasmicStyleProps) {
+}: VelixirCTABannerProps) {
   return (
     <section
       className={`${getSectionPadding(spacing)} bg-primary-black px-5 sm:px-6 md:px-12 border-b border-muted-gray/10 text-center relative overflow-hidden w-full text-ivory ${className}`}
@@ -520,8 +516,12 @@ export function VelixirCTABanner({
   );
 }
 
+interface VelixirBenefitsRowProps extends PlasmicStyleProps {
+  isEnabled?: boolean;
+}
+
 // 9. VelixirBenefitsRow
-export function VelixirBenefitsRow({ isEnabled = true, className, style }: any & PlasmicStyleProps) {
+export function VelixirBenefitsRow({ isEnabled = true, className, style }: VelixirBenefitsRowProps) {
   if (!isEnabled) return null;
   return <BenefitsSection className={className} style={style} />;
 }

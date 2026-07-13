@@ -18,7 +18,7 @@ export const PLASMIC = initPlasmicLoader({
       token: process.env.PLASMIC_PROJECT_API_TOKEN || "dummy-token",
     },
   ],
-  preview: true,
+  preview: process.env.VERCEL_ENV !== "production" && process.env.NODE_ENV !== "production",
   platformOptions: {
     nextjs: {
       appDir: true,
@@ -48,11 +48,12 @@ PLASMIC.registerComponent(VelixirHeroVideo, {
     video: {
       type: "string",
       displayName: "Video (Đường dẫn hoặc URL)",
-      defaultValue: "/video/video%20draft%20hero%20section.mp4",
+      defaultValue: "/videos/hero.mp4",
     },
     posterImage: {
-      type: "string",
-      displayName: "Ảnh đại diện video (URL)",
+      type: "imageUrl",
+      displayName: "Ảnh đại diện video",
+      defaultValue: "/images/hero-poster.jpg",
     },
     primaryCtaText: {
       type: "string",
@@ -104,11 +105,15 @@ PLASMIC.registerComponent(VelixirProductGrid, {
     collectionSlug: {
       type: "string",
       displayName: "Bộ sưu tập (Slug)",
+      description:
+        "Để trống để hiện tất cả sản phẩm. Nhập đúng slug của Bộ sưu tập trong Sanity Studio (mục Bộ sưu tập → Slug).",
     },
     maxItems: {
       type: "number",
       displayName: "Số sản phẩm tối đa",
       defaultValue: 8,
+      min: 1,
+      max: 24,
     },
     spacing: {
       type: "choice",
@@ -151,11 +156,15 @@ PLASMIC.registerComponent(VelixirProductCarousel, {
     collectionSlug: {
       type: "string",
       displayName: "Bộ sưu tập (Slug)",
+      description:
+        "Để trống để hiện tất cả sản phẩm. Nhập đúng slug của Bộ sưu tập trong Sanity Studio (mục Bộ sưu tập → Slug).",
     },
     maxItems: {
       type: "number",
       displayName: "Số sản phẩm tối đa",
       defaultValue: 8,
+      min: 1,
+      max: 24,
     },
     spacing: {
       type: "choice",
@@ -191,8 +200,8 @@ PLASMIC.registerComponent(VelixirCollectionBanner, {
       defaultValue: "A timeless luxury fragrance campaign.",
     },
     image: {
-      type: "string",
-      displayName: "Hình ảnh (URL)",
+      type: "imageUrl",
+      displayName: "Hình ảnh",
     },
     minHeight: {
       type: "string",
@@ -232,8 +241,8 @@ PLASMIC.registerComponent(VelixirEditorialSection, {
       defaultValue: "Velixir transforms ancient myths into modern scent rituals.",
     },
     image: {
-      type: "string",
-      displayName: "Hình ảnh (URL)",
+      type: "imageUrl",
+      displayName: "Hình ảnh",
     },
     primaryCtaText: {
       type: "string",

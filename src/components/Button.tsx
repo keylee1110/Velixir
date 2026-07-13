@@ -23,7 +23,7 @@ export default function Button({
   type = "button",
 }: ButtonProps) {
   const baseStyles =
-    "inline-flex items-center justify-center font-sans text-xs uppercase tracking-[0.2em] font-medium py-4 px-8 transition-all duration-300 ease-in-out focus:outline-none";
+    "inline-flex min-h-11 items-center justify-center font-sans text-xs uppercase tracking-[0.2em] font-medium py-4 px-8 transition-all duration-300 ease-in-out";
 
   const variants = {
     primary:

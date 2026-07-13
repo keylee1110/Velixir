@@ -36,6 +36,20 @@ export default function Header({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isMobileMenuOpen]);
+
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Fragrances", href: "/fragrances" },
@@ -77,18 +91,8 @@ export default function Header({
         <div className="hidden md:flex flex-col w-full max-w-7xl mx-auto px-6 lg:px-12">
           {/* ROW 1: Logo & Secondary Actions (~72px) */}
           <div className="flex items-center justify-between h-[72px] relative">
-            {/* Left side actions: Language selector or search */}
-            <div className="flex items-center space-x-6 text-muted-gray font-sans text-[0.65rem] tracking-[0.2em] font-medium">
-              <button className="hover:text-ivory transition-colors cursor-pointer">VN</button>
-              <span className="text-muted-gray/30">/</span>
-              <button className="hover:text-ivory transition-colors cursor-pointer text-ivory/50">EN</button>
-              <span className="w-[1px] h-3 bg-muted-gray/20"></span>
-              <button className="hover:text-ivory transition-colors cursor-pointer flex items-center gap-1.5">
-                <svg className="w-3.5 h-3.5 text-muted-gray" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                SEARCH
-              </button>
+            <div className="text-muted-gray font-sans text-[0.6rem] tracking-[0.24em] uppercase">
+              Myths reborn through scent
             </div>
 
             {/* Center: Brand Logo */}
@@ -159,8 +163,10 @@ export default function Header({
           {/* Menu Drawer toggle */}
           <button
             onClick={() => setIsMobileMenuOpen(true)}
-            className="flex flex-col gap-1.5 justify-center items-center w-8 h-8 focus:outline-none cursor-pointer"
+            className="flex min-h-11 min-w-11 flex-col gap-1.5 justify-center items-center cursor-pointer"
             aria-label="Open menu"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation"
           >
             <span className="w-6 h-0.5 bg-ivory"></span>
             <span className="w-6 h-0.5 bg-ivory"></span>
@@ -171,20 +177,25 @@ export default function Header({
             <span className="font-serif text-lg tracking-[0.2em] text-ivory">VELIXIR</span>
           </Link>
 
-          {/* Placeholder/Search Icon for mobile balance */}
-          <button
-            aria-label="Search"
-            className="w-8 h-8 flex items-center justify-center text-ivory/80 focus:outline-none"
+          <a
+            href={shopeeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Shop Velixir on Shopee"
+            className="min-h-11 min-w-11 flex items-center justify-center text-[0.55rem] tracking-wider text-ivory/80 uppercase"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </button>
+            Shop
+          </a>
         </div>
       </header>
 
       {/* Fullscreen Mobile Drawer */}
       <div
+        id="mobile-navigation"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Main navigation"
+        aria-hidden={!isMobileMenuOpen}
         className={`fixed inset-0 z-50 bg-primary-black transition-all duration-500 ease-in-out ${
           isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
@@ -195,7 +206,7 @@ export default function Header({
             <span className="font-serif text-xl tracking-[0.2em] text-ivory">VELIXIR</span>
             <button
               onClick={() => setIsMobileMenuOpen(false)}
-              className="w-10 h-10 flex items-center justify-center focus:outline-none cursor-pointer"
+              className="min-h-11 min-w-11 flex items-center justify-center cursor-pointer"
               aria-label="Close menu"
             >
               <svg

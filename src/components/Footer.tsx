@@ -41,32 +41,6 @@ export default async function Footer() {
   return (
     <footer className="bg-primary-black text-ivory pt-20 pb-12 px-6 md:px-12 border-t border-muted-gray/10">
       <div className="max-w-7xl mx-auto">
-        {/* Newsletter Signup (Visual-only) */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 pb-16 border-b border-muted-gray/10 items-center">
-          <div>
-            <h3 className="font-serif text-2xl tracking-[0.1em] text-ivory mb-3 uppercase font-light">
-              Join the Velixir Circle
-            </h3>
-            <p className="font-sans text-xs text-muted-gray tracking-wider leading-relaxed max-w-md">
-              Subscribe to receive exclusive collection announcements, mythological stories, and private fragrance pre-orders.
-            </p>
-          </div>
-          <div className="flex w-full max-w-md border-b border-ivory/30 pb-2 focus-within:border-champagne-gold transition-colors duration-300">
-            <input
-              type="email"
-              placeholder="ENTER YOUR EMAIL"
-              className="bg-transparent border-none text-xs tracking-[0.2em] font-sans text-ivory w-full focus:outline-none placeholder-muted-gray/50 uppercase"
-              aria-label="Newsletter email input"
-            />
-            <button
-              className="font-sans text-[0.65rem] tracking-[0.2em] uppercase font-semibold text-champagne-gold hover:text-ivory transition-colors duration-300 ml-4 focus:outline-none"
-              aria-label="Subscribe to newsletter"
-            >
-              Subscribe
-            </button>
-          </div>
-        </div>
-
         {/* Footer Navigation Columns */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 py-16">
           {/* Column 1: Brand Info */}

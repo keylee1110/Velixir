@@ -4,7 +4,8 @@ import AnnouncementBar from "@/components/AnnouncementBar";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { client } from "@/sanity/lib/client";
-import { siteSettingsQuery } from "@/sanity/lib/queries";
+import { allArticlesQuery, allProductsQuery, siteSettingsQuery } from "@/sanity/lib/queries";
+import type { LendoLabArticle, Product, SiteSettings } from "@/lib/types";
 import type { Metadata } from "next";
 
 // Plasmic imports
@@ -63,9 +64,13 @@ export default async function CampaignPage(props: Props) {
   }
 
   // Fetch Sanity settings for layout
-  let settingsData: any = null;
+  let settingsData: SiteSettings | null = null;
+  let products: Product[] = [];
+  let articles: LendoLabArticle[] = [];
   try {
-    settingsData = await client.fetch(siteSettingsQuery);
+    [settingsData, products, articles] = await Promise.all([
+      client.fetch(siteSettingsQuery), client.fetch(allProductsQuery), client.fetch(allArticlesQuery),
+    ]);
   } catch (error) {
     console.warn("Failed to fetch settings from Sanity:", error);
   }
@@ -83,6 +88,7 @@ export default async function CampaignPage(props: Props) {
           plasmicData={plasmicData}
           component={pageMeta.displayName}
           pageParams={pageMeta.params}
+          contentData={{ products, articles }}
         />
       </main>
       <Footer />
@@ -90,4 +96,4 @@ export default async function CampaignPage(props: Props) {
   );
 }
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;

@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { urlFor } from "@/sanity/lib/image";
-import Button from "./Button";
+import MarketplaceLink from "./MarketplaceLink";
+import { isValidProductMarketplaceUrl } from "@/lib/marketplace";
+import ProductViewTracker from "./ProductViewTracker";
 
 interface ProductDetailProps {
   product: any; // Allow either static Product or Sanity fetched product
@@ -18,8 +20,8 @@ export default function ProductDetail({ product }: ProductDetailProps) {
   const price = product.price || product.priceText || "";
   const description = product.description || "";
   const mood = product.mood || "";
-  const shopeeUrl = product.shopeeUrl || "https://shopee.vn/";
-  const tiktokUrl = product.tiktokUrl || "https://www.tiktok.com/";
+  const shopeeUrl = isValidProductMarketplaceUrl(product.shopeeUrl) ? product.shopeeUrl : null;
+  const tiktokUrl = isValidProductMarketplaceUrl(product.tiktokUrl) ? product.tiktokUrl : null;
   
   const topNotes = product.topNotes || [];
   const heartNotes = product.heartNotes || [];
@@ -51,7 +53,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
       if (typeof img === "string") return img;
       try {
         return urlFor(img).url();
-      } catch (e) {
+      } catch {
         return "/images/product-placeholder.png";
       }
     });
@@ -74,6 +76,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start">
+      <ProductViewTracker name={name} slug={typeof product.slug === "string" ? product.slug : product.slug?.current || ""} />
       {/* Left Column: Image Gallery */}
       <div className="lg:col-span-7 flex flex-col gap-6">
         <div className="relative w-full aspect-square bg-[#0d0d0d] border border-muted-gray/10 overflow-hidden">
@@ -174,24 +177,25 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
         {/* Marketplace Direct Buy Options */}
         <div className="flex flex-col sm:flex-row gap-4 mb-12">
-          <a
+          {shopeeUrl && <MarketplaceLink
             href={shopeeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            marketplace="shopee"
+            productName={name}
             className="flex-1 text-center font-sans text-xs uppercase tracking-[0.2em] text-ivory border border-ivory hover:bg-ivory hover:text-primary-black py-4 transition-all duration-300 font-medium"
             aria-label={`Shop ${name} on Shopee Store`}
           >
             Shop on Shopee
-          </a>
-          <a
+          </MarketplaceLink>}
+          {tiktokUrl && <MarketplaceLink
             href={tiktokUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            marketplace="tiktok"
+            productName={name}
             className="flex-1 text-center font-sans text-xs uppercase tracking-[0.2em] text-primary-black bg-champagne-gold border border-champagne-gold hover:bg-transparent hover:text-champagne-gold py-4 transition-all duration-300 font-semibold"
             aria-label={`Shop ${name} on TikTok Shop Channel`}
           >
             Shop on TikTok
-          </a>
+          </MarketplaceLink>}
+          {!shopeeUrl && !tiktokUrl && <p className="w-full border border-muted-gray/20 px-4 py-4 text-center text-xs uppercase tracking-widest text-muted-gray">Kiểm tra tình trạng trên sàn</p>}
         </div>
 
         {/* Collapsible Accordion Sections */}
